@@ -9,12 +9,15 @@ final class DummyHttpClient implements HttpClient
 
 	private ?string $response = null;
 
-	/** @var string[] */
-	private array $requestedUrls = [];
+	/** @var array<array{url: string, parameters: array<string, string>}> */
+	private array $requests = [];
 
-	public function get(string $url): string|null
+	/**
+	 * @param array<string, string> $parameters
+	 */
+	public function post(string $url, array $parameters): string|null
 	{
-		$this->requestedUrls[] = $url;
+		$this->requests[] = ['url' => $url, 'parameters' => $parameters];
 
 		return $this->response;
 	}
@@ -25,11 +28,11 @@ final class DummyHttpClient implements HttpClient
 	}
 
 	/**
-	 * @return string[]
+	 * @return array<array{url: string, parameters: array<string, string>}>
 	 */
-	public function getRequestedUrls(): array
+	public function getRequests(): array
 	{
-		return $this->requestedUrls;
+		return $this->requests;
 	}
 
 }

@@ -13,13 +13,18 @@ final class StreamHttpClient implements HttpClient
 	{
 	}
 
-	public function get(string $url): string|null
+	/**
+	 * @param array<string, string> $parameters
+	 */
+	public function post(string $url, array $parameters): string|null
 	{
 		$content = false;
 		$retries = $this->retries;
+		$context = $this->createContext(http_build_query($parameters));
 
 		while ($retries > 0 && $content === false) {
-			$content = @file_get_contents($url, false, $this->createContext());
+			// Warnings of failed requests are suppressed on purpose, they would end up in logs and error reports
+			$content = @file_get_contents($url, false, $context);
 			$retries--;
 		}
 
@@ -35,10 +40,14 @@ final class StreamHttpClient implements HttpClient
 	/**
 	 * @return resource
 	 */
-	private function createContext()
+	private function createContext(string $body)
 	{
+		$headers = ['Content-Type: application/x-www-form-urlencoded'];
+
 		$options = [
 			'http' => [
+				'method' => 'POST',
+				'content' => $body,
 				'timeout' => $this->timeout,
 			],
 		];
@@ -56,9 +65,11 @@ final class StreamHttpClient implements HttpClient
 					$credentials .= ':' . $parsedProxy['pass'];
 				}
 
-				$options['http']['header'] = 'Proxy-Authorization: Basic ' . base64_encode($credentials);
+				$headers[] = 'Proxy-Authorization: Basic ' . base64_encode($credentials);
 			}
 		}
+
+		$options['http']['header'] = $headers;
 
 		return stream_context_create($options);
 	}
