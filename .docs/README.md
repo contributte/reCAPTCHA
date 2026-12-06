@@ -95,10 +95,10 @@ class GuzzleHttpClient implements HttpClient
 	{
 	}
 
-	public function get(string $url): string|null
+	public function post(string $url, array $parameters): string|null
 	{
 		try {
-			$response = $this->client->get($url);
+			$response = $this->client->post($url, ['form_params' => $parameters]);
 
 			return $response->getBody()->getContents();
 		} catch (\Throwable) {

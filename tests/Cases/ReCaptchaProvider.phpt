@@ -160,7 +160,7 @@ Toolkit::test(function (): void {
 	Assert::null($provider->makeRequest(''));
 });
 
-// makeRequest includes remoteip in the URL when provided
+// makeRequest sends remoteip when provided, the URL carries no parameters
 Toolkit::test(function (): void {
 	$httpClient = new DummyHttpClient();
 	$httpClient->setResponse(Json::encode(['success' => true]));
@@ -169,8 +169,12 @@ Toolkit::test(function (): void {
 	$provider->setHttpClient($httpClient);
 	$provider->makeRequest('token', '1.2.3.4');
 
-	$url = $httpClient->getRequestedUrls()[0];
-	Assert::contains('remoteip=1.2.3.4', $url);
+	Assert::same([
+		[
+			'url' => ReCaptchaProvider::VERIFICATION_URL,
+			'parameters' => ['secret' => 'secret', 'response' => 'token', 'remoteip' => '1.2.3.4'],
+		],
+	], $httpClient->getRequests());
 });
 
 // makeRequest omits remoteip when not provided
@@ -182,8 +186,7 @@ Toolkit::test(function (): void {
 	$provider->setHttpClient($httpClient);
 	$provider->makeRequest('token');
 
-	$url = $httpClient->getRequestedUrls()[0];
-	Assert::notContains('remoteip', $url);
+	Assert::same(['secret' => 'secret', 'response' => 'token'], $httpClient->getRequests()[0]['parameters']);
 });
 
 // getData() is available even when validation fails due to minimal score threshold

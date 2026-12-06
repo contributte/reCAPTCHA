@@ -120,7 +120,8 @@ class ReCaptchaProvider
 			$params['remoteip'] = $remoteIp;
 		}
 
-		$content = $this->getHttpClient()->get($this->buildUrl($params));
+		// The secret must not be part of the URL, URLs end up in logs and exception messages
+		$content = $this->getHttpClient()->post(self::VERIFICATION_URL, $params);
 
 		if ($content === null) {
 			trigger_error(self::class . ': Unable to connect to Google ReCaptcha API.', E_USER_WARNING);
@@ -130,6 +131,7 @@ class ReCaptchaProvider
 	}
 
 	/**
+	 * @deprecated The verification request is sent as POST, parameters are not part of the URL any more.
 	 * @param mixed[] $parameters
 	 */
 	protected function buildUrl(array $parameters = []): string

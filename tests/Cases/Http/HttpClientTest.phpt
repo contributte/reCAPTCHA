@@ -24,9 +24,10 @@ Toolkit::test(function (): void {
 	$response = $provider->validate('test-token');
 
 	Assert::true($response->isSuccess());
-	Assert::count(1, $httpClient->getRequestedUrls());
-	Assert::contains('secret=secret-key', $httpClient->getRequestedUrls()[0]);
-	Assert::contains('response=test-token', $httpClient->getRequestedUrls()[0]);
+	Assert::count(1, $httpClient->getRequests());
+	Assert::same(ReCaptchaProvider::VERIFICATION_URL, $httpClient->getRequests()[0]['url']);
+	Assert::same('secret-key', $httpClient->getRequests()[0]['parameters']['secret']);
+	Assert::same('test-token', $httpClient->getRequests()[0]['parameters']['response']);
 });
 
 // Test custom HttpClient with failed response
