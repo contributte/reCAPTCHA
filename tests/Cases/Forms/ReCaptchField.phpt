@@ -69,7 +69,7 @@ Toolkit::test(function (): void {
 	$form->addComponent($field, $fieldName);
 
 	Assert::equal('', $field->getValue());
-	Assert::same($label, $field->caption);
+	Assert::same($label, $field->getCaption());
 
 	$field->loadHttpData();
 	Assert::equal(ReCaptchaProvider::FORM_PARAMETER, $field->getValue());
