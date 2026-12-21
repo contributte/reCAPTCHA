@@ -17,7 +17,7 @@ class InvisibleReCaptchaField extends HiddenField
 
 	private ?string $message = null;
 
-	/** @var string[] */
+	/** @var array<int, string> */
 	private array $errors = [];
 
 	public function __construct(ReCaptchaProvider $provider, ?string $message = null)
@@ -85,7 +85,7 @@ class InvisibleReCaptchaField extends HiddenField
 	}
 
 	/**
-	 * @return string[]
+	 * @return array<int, string>
 	 */
 	public function getErrors(): array
 	{
